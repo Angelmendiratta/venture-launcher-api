@@ -8,13 +8,29 @@ const founders = [];
 
 // ── POST /founders ──────────────────────────────────────
 app.post('/founders', (req, res) => {
-  const { name, email, role, sector } = req.body;
+  const { name, email, role, sectors } = req.body;
 
   // Basic validation
-  if (!name || !email || !role || !sector) {
+  if (!name || !email || !role || !sectors) {
     return res.status(400).json({
       success: false,
-      message: 'All fields are required: name, email, role, sector'
+      message: 'All fields are required: name, email, role, sectors'
+    });
+  }
+
+  // Validate role
+  if (!['founder', 'investor'].includes(role)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Role must be either "founder" or "investor"'
+    });
+  }
+
+  // Validate sectors is an array and not empty
+  if (!Array.isArray(sectors) || sectors.length === 0) {
+    return res.status(400).json({
+      success: false,
+      message: 'Sectors must be a non-empty array of strings'
     });
   }
 
@@ -42,10 +58,9 @@ app.post('/founders', (req, res) => {
     name,
     email,
     role,
-    sector,
+    sectors,
     createdAt: new Date().toISOString()
   };
-
   founders.push(newFounder);
 
   return res.status(201).json({
